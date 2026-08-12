@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZeroDebt — Personal Finance Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="noise-overlay"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="logo-section">
+                    <div class="logo">₹</div>
+                    <div class="logo-text">
+                        <h1>ZeroDebt</h1>
+                        <p>Personal Finance Tracker</p>
+                    </div>
+                </div>
+                <div class="datetime">
+                    <div class="date" id="currentDate"></div>
+                    <div class="time" id="currentTime"></div>
+                </div>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-page="dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+                <button class="nav-btn" data-page="transactions">
+                    <span class="nav-icon">💳</span> Transactions
+                </button>
+                <button class="nav-btn" data-page="budget">
+                    <span class="nav-icon">🎯</span> Budget & Goals
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ─── DASHBOARD PAGE ─── -->
+        <div id="dashboard" class="page active">
+            <div class="dashboard-grid">
+
+                <!-- Expense Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Expense Breakdown</h2>
+                    </div>
+                    <div class="chart-container" id="expenseChartWrap">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Monthly Overview -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Monthly Overview</h2>
+                    </div>
+                    <div class="chart-container" id="monthlyChartWrap">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Add Transaction -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Add Transaction</h2>
+                    </div>
+                    <form id="transactionForm">
+                        <div class="form-label">TYPE</div>
+                        <div class="type-selector">
+                            <button type="button" class="type-btn active income" id="incomeBtn">↑ Income</button>
+                            <button type="button" class="type-btn expense" id="expenseBtn">↓ Expense</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">DESCRIPTION</label>
+                            <input type="text" id="description" placeholder="e.g., Salary, Groceries" required>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">AMOUNT (₹)</label>
+                                <input type="number" id="amount" placeholder="0" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">DATE</label>
+                                <input type="date" id="txDate" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">CATEGORY</label>
+                            <select id="category" required>
+                                <option value="">Select category</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">NOTE (OPTIONAL)</label>
+                            <textarea id="note" rows="2" placeholder="Any extra info..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary">+ Add Transaction</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card" style="margin-bottom:32px">
+                <div class="card-header">
+                    <h2>Recent Transactions</h2>
+                    <a href="#" class="view-all" id="viewAllLink">View All →</a>
+                </div>
+                <div id="recentTransactions"></div>
+            </div>
+
+            <!-- Investment Suggestions -->
+            <div class="invest-card">
+                <div class="invest-header">
+                    <div class="invest-header-left">
+                        <div class="bulb-icon">💡</div>
+                        <div>
+                            <h2 style="margin:0 0 4px;font-size:20px">Smart Investment Suggestions</h2>
+                            <p style="font-size:13px;color:#7a8ea8">Based on your monthly surplus — where to grow your money</p>
+                        </div>
+                    </div>
+                    <div class="invest-surplus-block">
+                        <div class="invest-surplus-label">INVESTABLE SURPLUS</div>
+                        <div class="invest-surplus-value" id="investmentAmount">₹0</div>
+                    </div>
+                </div>
+                <div class="invest-slider-row">
+                    <span class="slider-label">Invest</span>
+                    <div class="slider-track-wrap">
+                        <input type="range" id="investSlider" min="10" max="100" value="50" class="invest-slider">
+                    </div>
+                    <div class="slider-meta">
+                        <span class="slider-pct" id="strategyPercentage">50%</span>
+                        <span style="color:#7a8ea8;font-size:12px">of surplus</span>
+                        <span class="slider-amt" id="strategyAmount">₹0</span>
+                    </div>
+                </div>
+                <div class="strategy-btns">
+                    <button class="strategy-btn active conservative" data-strategy="conservative">🛡️ Conservative</button>
+                    <button class="strategy-btn moderate"           data-strategy="moderate">⚖️ Moderate</button>
+                    <button class="strategy-btn aggressive"         data-strategy="aggressive">🚀 Aggressive</button>
+                </div>
+                <div id="investCards" class="invest-cards-grid"></div>
+            </div>
+        </div>
+
+        <!-- ─── TRANSACTIONS PAGE ─── -->
+        <div id="transactions" class="page">
+            <h1 class="page-title">All Transactions</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Income</div>
+                    <div class="stat-value" style="color:#10b981" id="totalIncome">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Expense</div>
+                    <div class="stat-value" style="color:#ef4444" id="totalExpense">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Net Balance</div>
+                    <div class="stat-value" id="netBalance">₹0</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:24px">
+                <div class="filters">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="income">Income</button>
+                        <button class="filter-btn" data-filter="expense">Expense</button>
+                    </div>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search transactions...">
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="allTransactions"></div>
+            </div>
+        </div>
+
+        <!-- ─── BUDGET PAGE ─── -->
+        <div id="budget" class="page">
+            <h1 class="page-title">Budget &amp; Goals</h1>
+
+            <div class="stats-grid" style="margin-bottom:28px">
+                <div class="stat-card">
+                    <div class="stat-label">Total Budgeted</div>
+                    <div class="stat-value" id="budgetTotal" style="color:#f59e0b">&#8377;0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Spent</div>
+                    <div class="stat-value" id="budgetSpent" style="color:#ef4444">&#8377;0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Remaining</div>
+                    <div class="stat-value" id="budgetRemaining">&#8377;0</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:24px">
+                <div class="card-header"><h2>Set Category Budget</h2></div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">CATEGORY</label>
+                        <select id="budgetCategory">
+                            <option value="">Select expense category</option>
+                            <option>Food &amp; Dining</option>
+                            <option>Transportation</option>
+                            <option>Entertainment</option>
+                            <option>Shopping</option>
+                            <option>Bills &amp; Utilities</option>
+                            <option>Healthcare</option>
+                            <option>Education</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">MONTHLY LIMIT (&#8377;)</label>
+                        <input type="number" id="budgetLimit" placeholder="e.g. 10000" min="1">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="addBudget()">+ Set Budget</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>Category Budgets</h2></div>
+                <div id="budgetList"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

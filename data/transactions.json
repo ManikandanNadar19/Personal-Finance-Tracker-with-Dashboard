@@ -1,0 +1,52 @@
+[
+  {
+    "id": "1774974894386",
+    "type": "expense",
+    "description": "medical",
+    "amount": 5000.0,
+    "date": "31-03-2026",
+    "category": "Healthcare",
+    "note": "",
+    "timestamp": "2026-03-31T22:04:54.386564"
+  },
+  {
+    "id": "1774974871342",
+    "type": "expense",
+    "description": "education",
+    "amount": 20000.0,
+    "date": "31-03-2026",
+    "category": "Education",
+    "note": "",
+    "timestamp": "2026-03-31T22:04:31.342070"
+  },
+  {
+    "id": "1774974853883",
+    "type": "expense",
+    "description": "emi",
+    "amount": 40000.0,
+    "date": "31-03-2026",
+    "category": "Other",
+    "note": "",
+    "timestamp": "2026-03-31T22:04:13.883790"
+  },
+  {
+    "id": "1774974830539",
+    "type": "expense",
+    "description": "groceries",
+    "amount": 10000.0,
+    "date": "31-03-2026",
+    "category": "Food & Dining",
+    "note": "",
+    "timestamp": "2026-03-31T22:03:50.539863"
+  },
+  {
+    "id": "1774974811751",
+    "type": "income",
+    "description": "profit",
+    "amount": 100000.0,
+    "date": "31-03-2026",
+    "category": "Business",
+    "note": "",
+    "timestamp": "2026-03-31T22:03:31.751256"
+  }
+]

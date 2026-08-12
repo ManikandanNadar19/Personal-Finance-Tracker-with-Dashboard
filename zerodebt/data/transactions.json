@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1774704336025",
+    "type": "expense",
+    "description": "groceries",
+    "amount": 6000.0,
+    "date": "28-03-2026",
+    "category": "Food & Dining",
+    "note": "",
+    "timestamp": "2026-03-28T18:55:36.025422"
+  },
+  {
+    "id": "1774704302027",
+    "type": "income",
+    "description": "profit",
+    "amount": 100000.0,
+    "date": "28-03-2026",
+    "category": "Investments",
+    "note": "",
+    "timestamp": "2026-03-28T18:55:02.027078"
+  }
+]
